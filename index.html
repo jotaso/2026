@@ -1,325 +1,357 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Análise das médias escolares</title>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard de Desempenho Escolar</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+* { box-sizing: border-box; }
 
-  <style>
-    body {
-      margin: 0;
-      padding: 24px;
-      background: #f4f6f9;
-      color: #243047;
-      font: 16px Arial, sans-serif;
-    }
+body {
+  margin: 0;
+  padding: 25px;
+  font-family: Arial, sans-serif;
+  background: #f1f5f9;
+  color: #1e293b;
+}
 
-    main {
-      max-width: 1200px;
-      margin: auto;
-    }
+header {
+  background: linear-gradient(120deg,#172554,#2563eb);
+  color: white;
+  padding: 28px;
+  border-radius: 14px;
+  margin-bottom: 22px;
+}
 
-    h1 { margin-bottom: 8px; }
+header h1 { margin: 0 0 8px; }
+header p { margin: 0; opacity: .85; }
 
-    .intro {
-      color: #596579;
-      line-height: 1.5;
-    }
+.indicadores {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(170px,1fr));
+  gap: 15px;
+  margin-bottom: 22px;
+}
 
-    .cards {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-      gap: 14px;
-      margin: 22px 0;
-    }
+.card, .grafico, .tabela {
+  background: white;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 3px 12px #0000000a;
+}
 
-    .card, .chart-box {
-      padding: 18px;
-      background: white;
-      border-radius: 12px;
-      box-shadow: 0 2px 10px #17203312;
-    }
+.card small { color: #64748b; }
+.card h2 {
+  margin: 10px 0 0;
+  font-size: 30px;
+  color: #2563eb;
+}
 
-    .card span {
-      display: block;
-      color: #68758a;
-      font-size: 14px;
-    }
+.graficos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(320px,1fr));
+  gap: 18px;
+  margin-bottom: 22px;
+}
 
-    .card strong {
-      display: block;
-      margin-top: 8px;
-      font-size: 22px;
-    }
+.grafico h3, .tabela h3 {
+  margin-top: 0;
+  font-size: 17px;
+}
 
-    .charts {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-      gap: 18px;
-    }
+.chart-container {
+  position: relative;
+  height: 300px;
+}
 
-    .chart-box { min-height: 350px; }
-    .wide { grid-column: 1 / -1; }
-    h2 { margin-top: 0; font-size: 18px; }
-    canvas { max-height: 330px; }
+table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 650px;
+}
 
-    .note {
-      margin-top: 20px;
-      color: #68758a;
-      font-size: 13px;
-    }
+th, td {
+  padding: 12px 10px;
+  text-align: center;
+  border-bottom: 1px solid #e2e8f0;
+}
 
-    .table-wrap { overflow-x: auto; }
+th {
+  background: #eff6ff;
+  color: #1e40af;
+}
 
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      white-space: nowrap;
-      font-size: 14px;
-    }
+td:first-child {
+  font-weight: bold;
+}
 
-    th, td {
-      padding: 10px 12px;
-      border-bottom: 1px solid #e5e9f0;
-      text-align: right;
-    }
+tr:hover { background: #f8fafc; }
 
-    th {
-      background: #f7f8fa;
-      color: #44516a;
-    }
+.tabela { overflow-x: auto; }
 
-    th:first-child, td:first-child { text-align: left; }
+.analise {
+  background: #fff;
+  padding: 22px;
+  border-radius: 12px;
+  margin-top: 20px;
+  line-height: 1.7;
+}
 
-    @media (max-width: 600px) {
-      body { padding: 14px; }
-      .charts { grid-template-columns: 1fr; }
-      .wide { grid-column: auto; }
-    }
-  </style>
+footer {
+  text-align: center;
+  color: #64748b;
+  margin-top: 25px;
+  font-size: 12px;
+}
+
+@media(max-width:600px) {
+  body { padding: 12px; }
+  header { padding: 20px; }
+  .chart-container { height: 260px; }
+}
+</style>
 </head>
 
 <body>
-<main>
-  <h1>Análise das médias escolares</h1>
-  <p class="intro">
-    Comparação das notas por disciplina e turma. Os valores estão exibidos diretamente nas barras.
-  </p>
 
-  <section class="cards">
-    <div class="card">
-      <span>Média geral informada</span>
-      <strong>4,43</strong>
-    </div>
-    <div class="card">
-      <span>Maior média por disciplina</span>
-      <strong>Português · 5,03</strong>
-    </div>
-    <div class="card">
-      <span>Menor média por disciplina</span>
-      <strong>Geografia · 3,95</strong>
-    </div>
-    <div class="card">
-      <span>Maior média por turma</span>
-      <strong>9ºA · 4,78</strong>
-    </div>
-  </section>
+<header>
+  <h1>Dashboard de Desempenho Escolar</h1>
+  <p>Análise comparativa das turmas e disciplinas</p>
+</header>
 
-  <section class="charts">
-    <div class="chart-box">
-      <h2>Médias por disciplina</h2>
+<section class="indicadores">
+  <div class="card">
+    <small>Média geral</small>
+    <h2>4,43</h2>
+  </div>
+  <div class="card">
+    <small>Melhor disciplina</small>
+    <h2>5,03</h2>
+    <small>Português</small>
+  </div>
+  <div class="card">
+    <small>Melhor turma</small>
+    <h2>5,09</h2>
+    <small>9PA</small>
+  </div>
+  <div class="card">
+    <small>Menor disciplina</small>
+    <h2>3,95</h2>
+    <small>Geografia</small>
+  </div>
+</section>
+
+<section class="graficos">
+
+  <div class="grafico">
+    <h3>Média por disciplina</h3>
+    <div class="chart-container">
       <canvas id="disciplinas"></canvas>
     </div>
+  </div>
 
-    <div class="chart-box">
-      <h2>Média simples por turma</h2>
+  <div class="grafico">
+    <h3>Média geral por turma</h3>
+    <div class="chart-container">
       <canvas id="turmas"></canvas>
     </div>
+  </div>
 
-    <div class="chart-box wide">
-      <h2>Notas por turma e disciplina</h2>
-      <canvas id="comparacao"></canvas>
+  <div class="grafico" style="grid-column:1/-1">
+    <h3>Comparação das disciplinas por turma</h3>
+    <div class="chart-container">
+      <canvas id="comparativo"></canvas>
     </div>
+  </div>
 
-    <div class="chart-box wide">
-      <h2>Dados por turma e disciplina</h2>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Turma</th>
-              <th>Português</th>
-              <th>Matemática</th>
-              <th>História</th>
-              <th>Geografia</th>
-              <th>Ciências</th>
-              <th>Inglês</th>
-              <th>Média da turma</th>
-            </tr>
-          </thead>
-          <tbody id="tabela-dados"></tbody>
-        </table>
-      </div>
-    </div>
-  </section>
+</section>
 
-  <p class="note">
-    As médias por turma e disciplina são calculadas a partir dos valores transcritos da tabela.
-    A média geral 4,43 foi mantida conforme indicada na imagem.
-  </p>
-</main>
+<section class="tabela">
+<h3>Notas detalhadas por turma</h3>
+<table id="dados">
+<thead>
+<tr>
+  <th>Turma</th>
+  <th>Português</th>
+  <th>Matemática</th>
+  <th>História</th>
+  <th>Geografia</th>
+  <th>Ciências</th>
+  <th>Inglês</th>
+  <th>Média</th>
+</tr>
+</thead>
+<tbody></tbody>
+</table>
+</section>
+
+<section class="analise">
+<h3>Interpretação pedagógica</h3>
+<p>
+Português apresenta a maior média geral, enquanto Geografia
+apresenta o resultado mais baixo. Recomenda-se investigar
+as dificuldades de aprendizagem nessa disciplina.
+</p>
+<p>
+A turma 9PA apresenta o melhor desempenho geral, com média
+5,09. A turma 8PA apresenta a menor média, 4,13,
+merecendo atenção no planejamento de intervenções pedagógicas.
+</p>
+<p>
+O desempenho em Ciências e Inglês também se destaca
+positivamente em relação às demais disciplinas.
+</p>
+<p>
+Os resultados permitem orientar o planejamento de ações
+de recuperação, acompanhamento e fortalecimento das
+aprendizagens.
+</p>
+</section>
+
+<footer>
+Dashboard de análise escolar | Dados fornecidos na tabela
+</footer>
 
 <script>
-  Chart.register(ChartDataLabels);
+const turmas = [
+  "6PA","6PB","7PA","8PA","8PB","9PA","9PB"
+];
 
-  const turmas = ["6ºA", "6ºB", "7ºA", "8ºA", "8ºB", "9ºA", "9ºB"];
-  const disciplinas = [
-    "Português",
-    "Matemática",
-    "História",
-    "Geografia",
-    "Ciências",
-    "Inglês"
-  ];
+const disciplinas = [
+  "Português","Matemática","História",
+  "Geografia","Ciências","Inglês"
+];
 
-  const dados = [
-    [5.29, 4.50, 3.51, 4.23, 3.90, 4.11],
-    [5.00, 4.71, 4.09, 3.94, 4.16, 4.55],
-    [4.42, 3.84, 4.26, 4.45, 4.20, 4.00],
-    [5.04, 3.85, 4.13, 3.00, 4.78, 3.96],
-    [4.89, 3.93, 4.30, 3.13, 5.41, 4.35],
-    [5.57, 3.81, 4.87, 4.70, 5.44, 6.17],
-    [4.99, 4.25, 4.30, 4.17, 4.75, 5.17]
-  ];
+const dados = [
+  [5.29,4.50,3.51,4.23,3.90,4.11],
+  [5.00,4.71,4.09,3.94,4.16,4.55],
+  [4.42,3.84,4.26,4.45,4.20,4.00],
+  [5.04,3.85,4.13,3.00,4.78,3.96],
+  [4.89,3.93,4.30,3.13,5.41,4.35],
+  [5.57,3.81,4.87,4.70,5.44,6.17],
+  [4.99,4.25,4.30,4.17,4.75,5.17]
+];
 
-  const mediasDisciplinas = disciplinas.map((_, j) =>
-    dados.reduce((soma, linha) => soma + linha[j], 0) / dados.length
-  );
+const mediaDisc = [5.03,4.13,4.21,3.95,4.66,4.62];
 
-  const mediasTurmas = dados.map(linha =>
-    linha.reduce((soma, nota) => soma + nota, 0) / linha.length
-  );
+const mediasTurmas = dados.map(linha =>
+  linha.reduce((a,b)=>a+b,0)/linha.length
+);
 
-  const fmt = valor => Number(valor).toLocaleString("pt-BR", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2
+// Tabela dinâmica
+const tbody = document.querySelector("#dados tbody");
+
+dados.forEach((linha,i)=>{
+  const media = mediasTurmas[i];
+  let html = `<tr><td>${turmas[i]}</td>`;
+
+  linha.forEach(nota=>{
+    const cor = nota >= 5 ? "#dcfce7" :
+                nota >= 4 ? "#fef3c7" : "#fee2e2";
+
+    html += `<td style="background:${cor}">
+      ${nota.toFixed(2).replace(".",",")}
+    </td>`;
   });
 
-  const rotulosBarras = {
-    display: true,
-    color: "#263247",
-    anchor: "end",
-    align: "top",
-    offset: 2,
-    font: { weight: "bold", size: 11 },
-    formatter: valor => fmt(valor),
-    clamp: true
-  };
+  html += `<td><strong>${media.toFixed(2).replace(".",",")}</strong></td></tr>`;
+  tbody.innerHTML += html;
+});
 
-  const opcoesBase = {
-    responsive: true,
-    maintainAspectRatio: false,
-    layout: { padding: { top: 24 } },
-    plugins: {
-      legend: { display: false },
-      datalabels: rotulosBarras,
-      tooltip: {
-        callbacks: {
-          label: contexto => ` ${fmt(contexto.raw)}`
-        }
-      }
+// Configuração comum
+Chart.defaults.font.family = "Arial";
+Chart.defaults.color = "#475569";
+
+// Gráfico de disciplinas
+new Chart(document.getElementById("disciplinas"),{
+  type:"bar",
+  data:{
+    labels:disciplinas,
+    datasets:[{
+      label:"Média",
+      data:mediaDisc,
+      backgroundColor:[
+        "#2563eb","#60a5fa","#818cf8",
+        "#f59e0b","#10b981","#06b6d4"
+      ],
+      borderRadius:6
+    }]
+  },
+  options:{
+    responsive:true,
+    maintainAspectRatio:false,
+    plugins:{
+      legend:{display:false}
     },
-    scales: {
-      y: {
-        beginAtZero: true,
-        suggestedMax: 7,
-        title: {
-          display: true,
-          text: "Nota"
-        }
+    scales:{
+      y:{beginAtZero:true,max:7}
+    }
+  }
+});
+
+// Gráfico de turmas
+new Chart(document.getElementById("turmas"),{
+  type:"bar",
+  data:{
+    labels:turmas,
+    datasets:[{
+      label:"Média geral",
+      data:mediasTurmas,
+      backgroundColor:"#2563eb",
+      borderRadius:6
+    }]
+  },
+  options:{
+    responsive:true,
+    maintainAspectRatio:false,
+    plugins:{
+      legend:{display:false}
+    },
+    scales:{
+      y:{beginAtZero:true,max:7}
+    }
+  }
+});
+
+// Comparativo por disciplina
+const cores = [
+  "#2563eb","#f59e0b","#10b981",
+  "#8b5cf6","#ef4444","#06b6d4"
+];
+
+new Chart(document.getElementById("comparativo"),{
+  type:"line",
+  data:{
+    labels:turmas,
+    datasets:disciplinas.map((disciplina,i)=>({
+      label:disciplina,
+      data:dados.map(linha=>linha[i]),
+      borderColor:cores[i],
+      backgroundColor:cores[i],
+      tension:.3,
+      pointRadius:4,
+      fill:false
+    }))
+  },
+  options:{
+    responsive:true,
+    maintainAspectRatio:false,
+    interaction:{
+      mode:"index",
+      intersect:false
+    },
+    scales:{
+      y:{
+        beginAtZero:true,
+        max:7,
+        title:{display:true,text:"Notas"}
       }
     }
-  };
-
-  new Chart(document.getElementById("disciplinas"), {
-    type: "bar",
-    data: {
-      labels: disciplinas,
-      datasets: [{
-        data: mediasDisciplinas,
-        backgroundColor: [
-          "#2563eb", "#60a5fa", "#818cf8",
-          "#f59e0b", "#34d399", "#a78bfa"
-        ],
-        borderRadius: 5
-      }]
-    },
-    options: opcoesBase
-  });
-
-  new Chart(document.getElementById("turmas"), {
-    type: "bar",
-    data: {
-      labels: turmas,
-      datasets: [{
-        data: mediasTurmas,
-        backgroundColor: "#0f766e",
-        borderRadius: 5
-      }]
-    },
-    options: opcoesBase
-  });
-
-  const cores = [
-    "#2563eb", "#f97316", "#8b5cf6",
-    "#16a34a", "#dc2626", "#0891b2"
-  ];
-
-  new Chart(document.getElementById("comparacao"), {
-    type: "bar",
-    data: {
-      labels: turmas,
-      datasets: disciplinas.map((nome, j) => ({
-        label: nome,
-        data: dados.map(linha => linha[j]),
-        backgroundColor: cores[j],
-        borderRadius: 3
-      }))
-    },
-    options: {
-      ...opcoesBase,
-      plugins: {
-        ...opcoesBase.plugins,
-        legend: {
-          display: true,
-          position: "bottom"
-        },
-        datalabels: {
-          ...rotulosBarras,
-          font: { size: 9, weight: "bold" },
-          rotation: -90,
-          anchor: "end",
-          align: "top"
-        }
-      }
-    }
-  });
-
-  const tbody = document.getElementById("tabela-dados");
-
-  dados.forEach((linha, i) => {
-    const tr = document.createElement("tr");
-
-    tr.innerHTML = `
-      <td>${turmas[i]}</td>
-      ${linha.map(nota => `<td>${fmt(nota)}</td>`).join("")}
-      <td><strong>${fmt(mediasTurmas[i])}</strong></td>
-    `;
-
-    tbody.appendChild(tr);
-  });
+  }
+});
 </script>
+
 </body>
 </html>
