@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Análise das médias escolares</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
+
+  <style>
+    body {
+      margin: 0;
+      padding: 24px;
+      background: #f4f6f9;
+      color: #243047;
+      font: 16px Arial, sans-serif;
+    }
+
+    main {
+      max-width: 1200px;
+      margin: auto;
+    }
+
+    h1 { margin-bottom: 8px; }
+
+    .intro {
+      color: #596579;
+      line-height: 1.5;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 14px;
+      margin: 22px 0;
+    }
+
+    .card, .chart-box {
+      padding: 18px;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 2px 10px #17203312;
+    }
+
+    .card span {
+      display: block;
+      color: #68758a;
+      font-size: 14px;
+    }
+
+    .card strong {
+      display: block;
+      margin-top: 8px;
+      font-size: 22px;
+    }
+
+    .charts {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 18px;
+    }
+
+    .chart-box { min-height: 350px; }
+    .wide { grid-column: 1 / -1; }
+    h2 { margin-top: 0; font-size: 18px; }
+    canvas { max-height: 330px; }
+
+    .note {
+      margin-top: 20px;
+      color: #68758a;
+      font-size: 13px;
+    }
+
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      white-space: nowrap;
+      font-size: 14px;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid #e5e9f0;
+      text-align: right;
+    }
+
+    th {
+      background: #f7f8fa;
+      color: #44516a;
+    }
+
+    th:first-child, td:first-child { text-align: left; }
+
+    @media (max-width: 600px) {
+      body { padding: 14px; }
+      .charts { grid-template-columns: 1fr; }
+      .wide { grid-column: auto; }
+    }
+  </style>
+</head>
+
+<body>
+<main>
+  <h1>Análise das médias escolares</h1>
+  <p class="intro">
+    Comparação das notas por disciplina e turma. Os valores estão exibidos diretamente nas barras.
+  </p>
+
+  <section class="cards">
+    <div class="card">
+      <span>Média geral informada</span>
+      <strong>4,43</strong>
+    </div>
+    <div class="card">
+      <span>Maior média por disciplina</span>
+      <strong>Português · 5,03</strong>
+    </div>
+    <div class="card">
+      <span>Menor média por disciplina</span>
+      <strong>Geografia · 3,95</strong>
+    </div>
+    <div class="card">
+      <span>Maior média por turma</span>
+      <strong>9ºA · 4,78</strong>
+    </div>
+  </section>
+
+  <section class="charts">
+    <div class="chart-box">
+      <h2>Médias por disciplina</h2>
+      <canvas id="disciplinas"></canvas>
+    </div>
+
+    <div class="chart-box">
+      <h2>Média simples por turma</h2>
+      <canvas id="turmas"></canvas>
+    </div>
+
+    <div class="chart-box wide">
+      <h2>Notas por turma e disciplina</h2>
+      <canvas id="comparacao"></canvas>
+    </div>
+
+    <div class="chart-box wide">
+      <h2>Dados por turma e disciplina</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Turma</th>
+              <th>Português</th>
+              <th>Matemática</th>
+              <th>História</th>
+              <th>Geografia</th>
+              <th>Ciências</th>
+              <th>Inglês</th>
+              <th>Média da turma</th>
+            </tr>
+          </thead>
+          <tbody id="tabela-dados"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <p class="note">
+    As médias por turma e disciplina são calculadas a partir dos valores transcritos da tabela.
+    A média geral 4,43 foi mantida conforme indicada na imagem.
+  </p>
+</main>
+
+<script>
+  Chart.register(ChartDataLabels);
+
+  const turmas = ["6ºA", "6ºB", "7ºA", "8ºA", "8ºB", "9ºA", "9ºB"];
+  const disciplinas = [
+    "Português",
+    "Matemática",
+    "História",
+    "Geografia",
+    "Ciências",
+    "Inglês"
+  ];
+
+  const dados = [
+    [5.29, 4.50, 3.51, 4.23, 3.90, 4.11],
+    [5.00, 4.71, 4.09, 3.94, 4.16, 4.55],
+    [4.42, 3.84, 4.26, 4.45, 4.20, 4.00],
+    [5.04, 3.85, 4.13, 3.00, 4.78, 3.96],
+    [4.89, 3.93, 4.30, 3.13, 5.41, 4.35],
+    [5.57, 3.81, 4.87, 4.70, 5.44, 6.17],
+    [4.99, 4.25, 4.30, 4.17, 4.75, 5.17]
+  ];
+
+  const mediasDisciplinas = disciplinas.map((_, j) =>
+    dados.reduce((soma, linha) => soma + linha[j], 0) / dados.length
+  );
+
+  const mediasTurmas = dados.map(linha =>
+    linha.reduce((soma, nota) => soma + nota, 0) / linha.length
+  );
+
+  const fmt = valor => Number(valor).toLocaleString("pt-BR", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  });
+
+  const rotulosBarras = {
+    display: true,
+    color: "#263247",
+    anchor: "end",
+    align: "top",
+    offset: 2,
+    font: { weight: "bold", size: 11 },
+    formatter: valor => fmt(valor),
+    clamp: true
+  };
+
+  const opcoesBase = {
+    responsive: true,
+    maintainAspectRatio: false,
+    layout: { padding: { top: 24 } },
+    plugins: {
+      legend: { display: false },
+      datalabels: rotulosBarras,
+      tooltip: {
+        callbacks: {
+          label: contexto => ` ${fmt(contexto.raw)}`
+        }
+      }
+    },
+    scales: {
+      y: {
+        beginAtZero: true,
+        suggestedMax: 7,
+        title: {
+          display: true,
+          text: "Nota"
+        }
+      }
+    }
+  };
+
+  new Chart(document.getElementById("disciplinas"), {
+    type: "bar",
+    data: {
+      labels: disciplinas,
+      datasets: [{
+        data: mediasDisciplinas,
+        backgroundColor: [
+          "#2563eb", "#60a5fa", "#818cf8",
+          "#f59e0b", "#34d399", "#a78bfa"
+        ],
+        borderRadius: 5
+      }]
+    },
+    options: opcoesBase
+  });
+
+  new Chart(document.getElementById("turmas"), {
+    type: "bar",
+    data: {
+      labels: turmas,
+      datasets: [{
+        data: mediasTurmas,
+        backgroundColor: "#0f766e",
+        borderRadius: 5
+      }]
+    },
+    options: opcoesBase
+  });
+
+  const cores = [
+    "#2563eb", "#f97316", "#8b5cf6",
+    "#16a34a", "#dc2626", "#0891b2"
+  ];
+
+  new Chart(document.getElementById("comparacao"), {
+    type: "bar",
+    data: {
+      labels: turmas,
+      datasets: disciplinas.map((nome, j) => ({
+        label: nome,
+        data: dados.map(linha => linha[j]),
+        backgroundColor: cores[j],
+        borderRadius: 3
+      }))
+    },
+    options: {
+      ...opcoesBase,
+      plugins: {
+        ...opcoesBase.plugins,
+        legend: {
+          display: true,
+          position: "bottom"
+        },
+        datalabels: {
+          ...rotulosBarras,
+          font: { size: 9, weight: "bold" },
+          rotation: -90,
+          anchor: "end",
+          align: "top"
+        }
+      }
+    }
+  });
+
+  const tbody = document.getElementById("tabela-dados");
+
+  dados.forEach((linha, i) => {
+    const tr = document.createElement("tr");
+
+    tr.innerHTML = `
+      <td>${turmas[i]}</td>
+      ${linha.map(nota => `<td>${fmt(nota)}</td>`).join("")}
+      <td><strong>${fmt(mediasTurmas[i])}</strong></td>
+    `;
+
+    tbody.appendChild(tr);
+  });
+</script>
+</body>
+</html>
